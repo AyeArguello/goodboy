@@ -69,11 +69,14 @@ export function depositConfirmationMessage(input: {
   priceRange: string;
   cancellationPolicy: string;
 }): string {
+  const formattedPrice = input.priceRange.includes("ARS")
+    ? input.priceRange
+    : `ARS ${input.priceRange}`;
   const details = [
     `• 📅 Cuándo: ${input.when}`,
     `• ${modalityLine(input.logisticsMode, input.neighborhood)}`,
     `• ✅ *Seña recibida: ARS ${input.depositAmountArs.toLocaleString("es-AR")}*`,
-    `• 💰 Saldo: se confirma el día del turno al evaluar a ${input.dogName} (precio orientativo ARS ${input.priceRange}, menos la seña).`,
+    `• 💰 Saldo: se confirma el día del turno al evaluar a ${input.dogName} (precio orientativo ${formattedPrice}, menos la seña).`,
   ];
   return [
     `Hola ${input.ownerName} 👋 ¡confirmamos el turno de ${input.dogName}! 🐶`,

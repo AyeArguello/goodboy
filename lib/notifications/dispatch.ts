@@ -137,15 +137,19 @@ async function loadDepositAmount(
   client: DispatchClient,
   sizeBucket: DepositSize | null,
 ): Promise<number> {
-  // The deposit is 50% of the price by dog size (see businessConfig.deposit).
-  if (sizeBucket) return depositAmountFor(sizeBucket);
   const row = await one(
     client
       .from("business_settings")
-      .select("deposit_amount_ars")
+      .select("deposit_amount_ars, deposit_amounts_ars")
       .eq("id", true)
       .maybeSingle(),
   );
+  if (sizeBucket) {
+    const map = row?.deposit_amounts_ars as Record<string, unknown> | undefined;
+    const fromDb = map ? Number(map[sizeBucket]) : Number.NaN;
+    if (Number.isFinite(fromDb) && fromDb > 0) return fromDb;
+    return depositAmountFor(sizeBucket);
+  }
   return Number(
     row?.deposit_amount_ars ?? businessConfig.deposit.bySize.mediano,
   );

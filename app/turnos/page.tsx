@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { TurneroWizard } from "@/components/turnero/TurneroWizard";
 import { getBookableSlots } from "@/lib/data/availability";
+import { getPublicPricing } from "@/lib/data/pricing";
+import { depositBySizeFromPricing } from "@/lib/domain/pricing";
 
 export const metadata: Metadata = {
   title: "Solicitar turno",
@@ -12,6 +14,14 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function TurnosPage() {
-  const slots = await getBookableSlots();
-  return <TurneroWizard slots={slots} />;
+  const [slots, pricing] = await Promise.all([
+    getBookableSlots(),
+    getPublicPricing(),
+  ]);
+  return (
+    <TurneroWizard
+      slots={slots}
+      depositBySize={depositBySizeFromPricing(pricing)}
+    />
+  );
 }

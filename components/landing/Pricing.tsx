@@ -1,6 +1,11 @@
-import { priceRows } from "@/lib/content/landing";
 import { Reveal } from "@/components/motion/Reveal";
-import { SIZE_EXAMPLES } from "@/lib/domain/appointment";
+import { SIZE_EXAMPLES, SIZE_LABELS } from "@/lib/domain/appointment";
+import {
+  DEFAULT_SERVICE_PRICING,
+  SERVICE_PRICE_SIZES,
+  formatPriceDisplay,
+  type ServicePricingMap,
+} from "@/lib/domain/pricing";
 
 function InfoIcon() {
   return (
@@ -20,7 +25,11 @@ function InfoIcon() {
   );
 }
 
-export function Pricing() {
+export function Pricing({
+  pricing = DEFAULT_SERVICE_PRICING,
+}: {
+  pricing?: ServicePricingMap;
+}) {
   return (
     <section
       id="precios"
@@ -35,24 +44,34 @@ export function Pricing() {
         </h2>
       </div>
       <div className="border-charcoal grid grid-cols-1 border-t-[1.5px] sm:grid-cols-3">
-        {priceRows.map((p, index) => (
-          <Reveal key={p.key} delay={index * 0.08} className="h-full">
-            <div className="border-lavender-100 flex h-full flex-col gap-2 border-b py-7 pr-6">
-              <span className="font-heading text-purple text-sm font-semibold tracking-[0.06em] uppercase">
-                {p.label}
-              </span>
-              <span className="font-heading flex items-baseline gap-2 leading-tight font-bold tabular-nums">
-                <span className="text-ink-soft text-base font-semibold">
-                  ARS
+        {SERVICE_PRICE_SIZES.map((size, index) => {
+          const display = formatPriceDisplay(pricing[size]);
+          return (
+            <Reveal key={size} delay={index * 0.08} className="h-full">
+              <div className="border-lavender-100 flex h-full flex-col gap-2 border-b py-7 pr-6">
+                <span className="font-heading text-purple text-sm font-semibold tracking-[0.06em] uppercase">
+                  {SIZE_LABELS[size]}
                 </span>
-                <span className="text-[clamp(28px,3vw,36px)]">{p.range}</span>
-              </span>
-              <span className="text-ink-soft text-[15px]">
-                Ej.: {SIZE_EXAMPLES[p.key]}
-              </span>
-            </div>
-          </Reveal>
-        ))}
+                <span className="font-heading flex flex-wrap items-baseline gap-2 leading-tight font-bold tabular-nums">
+                  {display.prefix ? (
+                    <span className="text-ink-soft text-base font-semibold">
+                      {display.prefix}
+                    </span>
+                  ) : null}
+                  <span className="text-ink-soft text-base font-semibold">
+                    {display.currency}
+                  </span>
+                  <span className="text-[clamp(28px,3vw,36px)]">
+                    {display.amount}
+                  </span>
+                </span>
+                <span className="text-ink-soft text-[15px]">
+                  Ej.: {SIZE_EXAMPLES[size]}
+                </span>
+              </div>
+            </Reveal>
+          );
+        })}
       </div>
       <div
         role="note"

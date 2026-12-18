@@ -13,6 +13,11 @@ const LINKS = [
     hint: "Agregar o quitar las fotos de la web",
   },
   {
+    href: "/admin/precios",
+    label: "Precios",
+    hint: "Cambiar los precios orientativos y las señas",
+  },
+  {
     href: "/admin/mantenimiento",
     label: "Mantenimiento",
     hint: "Correos pendientes y limpieza de comprobantes",

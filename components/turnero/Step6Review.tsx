@@ -1,6 +1,6 @@
 import { quoteTransport } from "@/lib/domain/transport";
 import { Alert } from "@/components/ui/Alert";
-import { businessConfig, depositAmountFor } from "@/lib/config/business";
+import { businessConfig, type DepositSize } from "@/lib/config/business";
 import {
   LOGISTICS_LABELS,
   needsTransport,
@@ -51,6 +51,7 @@ export interface Step6ReviewProps {
   slotLabel: string;
   submitError: SubmitError | null;
   onEditStep: (step: number) => void;
+  depositBySize?: Record<DepositSize, number>;
 }
 
 export function Step6Review({
@@ -58,6 +59,7 @@ export function Step6Review({
   slotLabel,
   submitError,
   onEditStep,
+  depositBySize = businessConfig.deposit.bySize,
 }: Step6ReviewProps) {
   const rows = [
     {
@@ -147,7 +149,7 @@ export function Step6Review({
           aprobamos, te escribimos por WhatsApp con los datos para transferir
           una seña de ARS{" "}
           {form.sizeBucket
-            ? depositAmountFor(form.sizeBucket).toLocaleString("es-AR")
+            ? depositBySize[form.sizeBucket].toLocaleString("es-AR")
             : "—"}{" "}
           (el 50% del monto según el tamaño; se descuenta del total).
         </p>

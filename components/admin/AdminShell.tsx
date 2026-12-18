@@ -35,6 +35,11 @@ const TABS = [
     label: "Galería",
     icon: "M4 5h16v14H4zM4 15l4.5-4.5 3.5 3.5 3-3L20 16M9 9.5a.5.5 0 1 0 0-.01",
   },
+  {
+    href: "/admin/precios",
+    label: "Precios",
+    icon: "M3.5 12.5l8-8H20v8.5l-8 8zM15.5 8.5a.5.5 0 1 0 0-.01",
+  },
 ] as const;
 
 /** On a phone the bar has room for four sections plus "Más" (the rest + sign out). */
@@ -44,6 +49,7 @@ const MORE_PATHS = [
   "/admin/mas",
   "/admin/historial",
   "/admin/galeria",
+  "/admin/precios",
   "/admin/mantenimiento",
 ];
 

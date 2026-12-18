@@ -9,7 +9,7 @@ import {
   submitBookingAction,
   type BookingFormInput,
 } from "@/app/turnos/actions";
-import { businessConfig, depositAmountFor } from "@/lib/config/business";
+import { businessConfig, type DepositSize } from "@/lib/config/business";
 import { customerSummaryMessage } from "@/lib/domain/whatsapp";
 import {
   initialForm,
@@ -167,7 +167,13 @@ function validateStep(step: number, state: State): WizardFieldErrors {
   return errors;
 }
 
-export function TurneroWizard({ slots }: { slots: BookableSlot[] }) {
+export function TurneroWizard({
+  slots,
+  depositBySize = businessConfig.deposit.bySize,
+}: {
+  slots: BookableSlot[];
+  depositBySize?: Record<DepositSize, number>;
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   // Slots the server refused in this session: hidden at once, without waiting
@@ -296,10 +302,9 @@ export function TurneroWizard({ slots }: { slots: BookableSlot[] }) {
         code={state.successCode}
         slotLabel={slotLabel}
         dogName={state.form.dogName}
-        depositAmountArs={depositAmountFor(
-          (state.form.sizeBucket || "mediano") as
-            "pequeno" | "mediano" | "grande",
-        )}
+        depositAmountArs={
+          depositBySize[(state.form.sizeBucket || "mediano") as DepositSize]
+        }
         whatsAppMessage={customerSummaryMessage({
           dogName: state.form.dogName,
           slotLabel,
@@ -387,6 +392,7 @@ export function TurneroWizard({ slots }: { slots: BookableSlot[] }) {
             form={state.form}
             errors={state.errors}
             setField={setField}
+            depositBySize={depositBySize}
           />
         ) : null}
         {state.step === 6 ? (
@@ -395,6 +401,7 @@ export function TurneroWizard({ slots }: { slots: BookableSlot[] }) {
             slotLabel={slotLabel}
             submitError={state.submitError}
             onEditStep={goToStep}
+            depositBySize={depositBySize}
           />
         ) : null}
       </main>

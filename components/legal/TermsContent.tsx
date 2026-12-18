@@ -1,16 +1,25 @@
 import type { ReactNode } from "react";
 import { businessConfig, depositRuleText } from "@/lib/config/business";
+import {
+  formatDepositRuleText,
+  type ServicePricingMap,
+} from "@/lib/domain/pricing";
 
 /** The body of the booking terms, shared by the page and the in-flow dialog. */
 export function TermsContent({
   sectionLevel = "h2",
   privacyLink = <a href="/privacidad">política de privacidad</a>,
+  pricing,
 }: {
   sectionLevel?: "h2" | "h3";
   /** Lets the dialog open the privacy policy in place instead of navigating. */
   privacyLink?: ReactNode;
+  pricing?: ServicePricingMap;
 }) {
   const H = sectionLevel;
+  const depositRule = pricing
+    ? formatDepositRuleText(pricing)
+    : depositRuleText();
   return (
     <>
       <p className="text-purple">
@@ -30,7 +39,7 @@ export function TermsContent({
           </li>
           <li>
             Para confirmar un turno aprobado se requiere una seña de{" "}
-            {depositRuleText()}, que se descuenta del total del servicio.
+            {depositRule}, que se descuenta del total del servicio.
           </li>
           <li>
             La seña se paga únicamente por transferencia bancaria. Cuando

@@ -1,13 +1,22 @@
 import { businessConfig, depositRuleText } from "@/lib/config/business";
 import { businessWhatsAppLink } from "@/lib/domain/whatsapp";
+import {
+  formatDepositRuleText,
+  type ServicePricingMap,
+} from "@/lib/domain/pricing";
 
 /** The body of the privacy policy, shared by the page and the in-flow dialog. */
 export function PrivacyContent({
   sectionLevel = "h2",
+  pricing,
 }: {
   sectionLevel?: "h2" | "h3";
+  pricing?: ServicePricingMap;
 }) {
   const H = sectionLevel;
+  const depositRule = pricing
+    ? formatDepositRuleText(pricing)
+    : depositRuleText();
   return (
     <>
       <p className="text-purple">
@@ -54,7 +63,7 @@ export function PrivacyContent({
         <ul className="text-ink-soft m-0 flex list-disc flex-col gap-1.5 pl-5">
           <li>
             <strong>Para qué:</strong> verificar a mano que recibimos la seña (
-            {depositRuleText()}) por transferencia, y así confirmar tu turno.
+            {depositRule}) por transferencia, y así confirmar tu turno.
           </li>
           <li>
             <strong>Qué guardamos:</strong> la imagen que subís (JPG, PNG o

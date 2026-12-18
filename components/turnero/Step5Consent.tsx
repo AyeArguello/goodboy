@@ -2,7 +2,7 @@
 
 import { LegalDialogs } from "@/components/legal/LegalDialogs";
 import { SelectableCard } from "@/components/ui/SelectableCard";
-import { businessConfig, depositAmountFor } from "@/lib/config/business";
+import { businessConfig, type DepositSize } from "@/lib/config/business";
 import type { StepFormProps } from "./Step2Dog";
 
 function CheckIcon() {
@@ -23,10 +23,15 @@ function CheckIcon() {
   );
 }
 
-export function Step5Consent({ form, errors, setField }: StepFormProps) {
+export function Step5Consent({
+  form,
+  errors,
+  setField,
+  depositBySize = businessConfig.deposit.bySize,
+}: StepFormProps & { depositBySize?: Record<DepositSize, number> }) {
   const depositText = form.sizeBucket
-    ? `ARS ${depositAmountFor(form.sizeBucket).toLocaleString("es-AR")}`
-    : "el 50% del monto según el tamaño";
+    ? `ARS ${depositBySize[form.sizeBucket].toLocaleString("es-AR")}`
+    : "según el tamaño";
   const consents = [
     {
       key: "consentPrice" as const,

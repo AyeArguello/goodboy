@@ -94,6 +94,17 @@ En **Galería** (en el celular: **Más → Galería**) agregás o quitás las fo
 4. En la página de inicio se muestran las **4 fotos más nuevas**; el resto está en la página **Galería**, que
    se abre desde el botón "Ver la galería completa".
 
+## Precios orientativos y señas
+
+En **Precios** (en el celular: **Más → Precios**) podés actualizar los precios orientativos y las señas de cada tamaño (**Pequeño**, **Mediano** y **Grande**) sin pedir cambios técnicos.
+
+1. Para cada tamaño elegí el **Tipo de precio**:
+   - **Precio fijo**: se muestra un único monto (ej. `ARS 30.000`).
+   - **Rango**: se muestra mínimo y máximo (ej. `ARS 30.000–40.000`).
+   - **Desde**: se muestra un precio base (ej. `Desde ARS 30.000`).
+2. Ajustá la **Seña para reservar** si hace falta, o tocá **Usar 50%** para calcular automáticamente la mitad del precio base.
+3. Revisá la **Vista previa en la web** en cada tarjeta y tocá **Guardar precios**. Los cambios se reflejan enseguida en la página principal, el turnero y los mensajes de WhatsApp.
+
 ## Historial
 
 En **Historial** (en el celular: **Más → Historial**) están las solicitudes que ya terminaron: canceladas,

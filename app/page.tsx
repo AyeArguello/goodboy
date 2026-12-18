@@ -17,6 +17,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Reveal } from "@/components/motion/Reveal";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getUpcomingAvailability } from "@/lib/data/availability";
+import { getPublicPricing } from "@/lib/data/pricing";
 import { faqPageJsonLd, localBusinessJsonLd } from "@/lib/seo/jsonld";
 
 // The "próximo horario" teaser is secondary to /turnos (the actual booking
@@ -25,21 +26,24 @@ import { faqPageJsonLd, localBusinessJsonLd } from "@/lib/seo/jsonld";
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const days = await getUpcomingAvailability();
+  const [days, pricing] = await Promise.all([
+    getUpcomingAvailability(),
+    getPublicPricing(),
+  ]);
   const nextSlot = days[0];
 
   return (
     <MotionProvider>
-      <JsonLd data={localBusinessJsonLd()} />
-      <JsonLd data={faqPageJsonLd()} />
+      <JsonLd data={localBusinessJsonLd(pricing)} />
+      <JsonLd data={faqPageJsonLd(pricing)} />
       <IntroLoader />
       <Header />
       <main>
         <Hero />
         <TrustStrip />
-        <HowItWorks />
+        <HowItWorks pricing={pricing} />
         <Services />
-        <Pricing />
+        <Pricing pricing={pricing} />
         <ReadyToBook nextSlot={nextSlot} />
         <Gallery />
         <Reveal>
@@ -49,7 +53,7 @@ export default async function HomePage() {
           <TurnosPreview days={days} />
         </Reveal>
         <Reveal>
-          <Faq />
+          <Faq pricing={pricing} />
         </Reveal>
         <Reveal>
           <Contact />

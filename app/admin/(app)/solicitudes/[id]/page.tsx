@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getServerEnv } from "@/lib/env/server";
 import { AppointmentDetail } from "@/components/admin/AppointmentDetail";
+import { getPublicPricing } from "@/lib/data/pricing";
 import {
   getAppointmentById,
   getAppointmentEmails,
@@ -16,9 +17,10 @@ export default async function AppointmentDetailPage({
   const appointment = await getAppointmentById(id);
   if (!appointment) notFound();
 
-  const [events, emails] = await Promise.all([
+  const [events, emails, pricing] = await Promise.all([
     getAppointmentEvents(id),
     getAppointmentEmails(id),
+    getPublicPricing(),
   ]);
 
   // Only the signed-in admin reaches this page; the data goes into the WhatsApp
@@ -32,6 +34,7 @@ export default async function AppointmentDetailPage({
         holder: env.DEPOSIT_TRANSFER_HOLDER ?? null,
         cbu: env.DEPOSIT_TRANSFER_CBU ?? null,
       }}
+      pricing={pricing}
       appointment={appointment}
       events={events}
       emails={emails}

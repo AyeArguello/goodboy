@@ -5,6 +5,10 @@ import {
   type ServicePackageKey,
 } from "@/lib/domain/appointment";
 import { formatDurationHM } from "@/lib/domain/datetime";
+import {
+  formatDepositRuleText,
+  type ServicePricingMap,
+} from "@/lib/domain/pricing";
 
 /**
  * All landing copy in one typed place (per "centralizá copy/datos en
@@ -57,33 +61,38 @@ export const servicePackages = SERVICE_PACKAGE_KEYS.map((key, i) => ({
   includes: SERVICE_PACKAGE_INCLUDES[key],
 }));
 
-export const howItWorksSteps = [
-  {
-    n: "1",
-    title: "Elegís un horario",
-    text: `Mirás los horarios disponibles y elegís el que te sirva, con ${businessConfig.rules.minLeadHours} h de anticipación o más.`,
-  },
-  {
-    n: "2",
-    title: "Nos contás de tu perro",
-    text: "Tamaño, raza o cruza, estado del pelo y qué servicio necesita. Si querés traslado, tu barrio.",
-  },
-  {
-    n: "3",
-    title: "Te aprobamos y pedimos la seña",
-    text: `Si la peluquera aprueba tu solicitud, te mandamos por WhatsApp los datos para transferir la seña (${depositRuleText()}; se descuenta del total) y después nos mandás el comprobante por ese mismo chat.`,
-  },
-  {
-    n: "4",
-    title: "Subís el comprobante y queda confirmado",
-    text: "Transferís la seña y nos mandás una foto del comprobante por WhatsApp. Lo verificamos a mano: el turno se confirma recién cuando lo verificamos, y te avisamos por WhatsApp.",
-  },
-  {
-    n: "5",
-    title: "El día del turno",
-    text: "Lo traés o lo buscamos. Al recibirlo evaluamos y confirmamos el precio final.",
-  },
-] as const;
+export function buildHowItWorksSteps(pricing?: ServicePricingMap) {
+  const rule = pricing ? formatDepositRuleText(pricing) : depositRuleText();
+  return [
+    {
+      n: "1",
+      title: "Elegís un horario",
+      text: `Mirás los horarios disponibles y elegís el que te sirva, con ${businessConfig.rules.minLeadHours} h de anticipación o más.`,
+    },
+    {
+      n: "2",
+      title: "Nos contás de tu perro",
+      text: "Tamaño, raza o cruza, estado del pelo y qué servicio necesita. Si querés traslado, tu barrio.",
+    },
+    {
+      n: "3",
+      title: "Te aprobamos y pedimos la seña",
+      text: `Si la peluquera aprueba tu solicitud, te mandamos por WhatsApp los datos para transferir la seña (${rule}; se descuenta del total) y después nos mandás el comprobante por ese mismo chat.`,
+    },
+    {
+      n: "4",
+      title: "Subís el comprobante y queda confirmado",
+      text: "Transferís la seña y nos mandás una foto del comprobante por WhatsApp. Lo verificamos a mano: el turno se confirma recién cuando lo verificamos, y te avisamos por WhatsApp.",
+    },
+    {
+      n: "5",
+      title: "El día del turno",
+      text: "Lo traés o lo buscamos. Al recibirlo evaluamos y confirmamos el precio final.",
+    },
+  ] as const;
+}
+
+export const howItWorksSteps = buildHowItWorksSteps();
 
 export const priceRows = [
   {
@@ -100,7 +109,10 @@ export const priceRows = [
   },
 ] as const;
 
-export function faqs(): { question: string; answer: string }[] {
+export function faqs(
+  pricing?: ServicePricingMap,
+): { question: string; answer: string }[] {
+  const rule = pricing ? formatDepositRuleText(pricing) : depositRuleText();
   return [
     {
       question: "¿Puedo pedir turno para hoy?",
@@ -110,7 +122,7 @@ export function faqs(): { question: string; answer: string }[] {
       question: "¿Cuándo queda confirmado mi turno?",
       answer:
         "Primero la peluquera revisa y aprueba tu solicitud. Después te pedimos una seña de " +
-        `${depositRuleText()} (se descuenta del total) — el turno queda confirmado recién cuando la registramos.`,
+        `${rule} (se descuenta del total) — el turno queda confirmado recién cuando la registramos.`,
     },
     {
       question: "¿Cuánto dura el turno?",

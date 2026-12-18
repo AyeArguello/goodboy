@@ -1,7 +1,8 @@
 import { Accordion } from "@/components/ui/Accordion";
 import { faqs } from "@/lib/content/landing";
+import type { ServicePricingMap } from "@/lib/domain/pricing";
 
-export function Faq() {
+export function Faq({ pricing }: { pricing?: ServicePricingMap }) {
   return (
     <section
       id="preguntas"
@@ -16,7 +17,10 @@ export function Faq() {
         </h2>
       </div>
       <Accordion
-        items={faqs().map((f) => ({ question: f.question, answer: f.answer }))}
+        items={faqs(pricing).map((f) => ({
+          question: f.question,
+          answer: f.answer,
+        }))}
       />
     </section>
   );

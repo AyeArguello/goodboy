@@ -18,7 +18,12 @@ import {
   isOneWay,
   LOGISTICS_LABELS,
 } from "@/lib/domain/appointment";
-import { businessConfig, depositAmountFor } from "@/lib/config/business";
+import { businessConfig } from "@/lib/config/business";
+import {
+  DEFAULT_SERVICE_PRICING,
+  formatPriceDisplay,
+  type ServicePricingMap,
+} from "@/lib/domain/pricing";
 import { googleMapsSearchUrl } from "@/lib/domain/maps";
 import { quoteTransport } from "@/lib/domain/transport";
 import { formatDayLabel, formatTimeLabel } from "@/lib/domain/datetime";
@@ -71,12 +76,17 @@ export function AppointmentDetail({
   events,
   emails,
   transfer,
+  pricing = DEFAULT_SERVICE_PRICING,
 }: {
   transfer: { alias: string | null; holder: string | null; cbu: string | null };
+  pricing?: ServicePricingMap;
   appointment: AppointmentRow;
   events: EventRow[];
   emails: EmailLogRow[];
 }) {
+  const sizePricing = pricing[appointment.sizeBucket];
+  const expectedDepositArs = sizePricing.depositArs;
+  const indicativePriceText = formatPriceDisplay(sizePricing).fullText;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -88,7 +98,7 @@ export function AppointmentDetail({
     text: string;
   } | null>(null);
   const [depositForm, setDepositForm] = useState({
-    amount: String(depositAmountFor(appointment.sizeBucket)),
+    amount: String(expectedDepositArs),
     method: "bank_transfer" as PaymentMethod,
     reference: "",
   });
@@ -171,9 +181,8 @@ export function AppointmentDetail({
             logisticsMode: appointment.logisticsMode,
             neighborhood: appointment.neighborhood,
             depositAmountArs:
-              appointment.latestPayment?.amountArs ??
-              depositAmountFor(appointment.sizeBucket),
-            priceRange: businessConfig.prices[appointment.sizeBucket].range,
+              appointment.latestPayment?.amountArs ?? expectedDepositArs,
+            priceRange: indicativePriceText,
             cancellationPolicy: businessConfig.cancellationPolicyText,
           }),
         )
@@ -186,7 +195,7 @@ export function AppointmentDetail({
         ownerName: appointment.ownerName,
         dogName: appointment.dogName,
         when,
-        amountArs: depositAmountFor(appointment.sizeBucket),
+        amountArs: expectedDepositArs,
         dueLabel: depositDueAt
           ? `${formatDayLabel(depositDueAt)} · ${formatTimeLabel(depositDueAt)}`
           : `dentro de las próximas ${businessConfig.deposit.dueHours} h`,
@@ -392,7 +401,7 @@ export function AppointmentDetail({
         appointment.status === "awaiting_deposit" ? (
           <ReceiptsPanel
             appointment={appointment}
-            expectedAmountArs={depositAmountFor(appointment.sizeBucket)}
+            expectedAmountArs={expectedDepositArs}
           />
         ) : null}
         <RetentionPanel appointment={appointment} />
